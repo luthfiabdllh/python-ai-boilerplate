@@ -1,6 +1,7 @@
 """Example: object detector (Ultralytics YOLO → ONNX).
 
-    uv run --group training --with ultralytics \
+    uv run --no-project --managed-python --python 3.13 \
+        --with ultralytics --with onnx --with onnxslim \
         python training/object_detector.py [--weights best.pt]
 
 Without `--weights` it exports the pretrained YOLO11n (80 COCO labels). Train
@@ -13,6 +14,8 @@ enterprise license) before shipping them in a closed-source product.
 """
 
 import argparse
+import os
+import tempfile
 from pathlib import Path
 
 from publish import publish
@@ -28,10 +31,17 @@ def main() -> None:
     parser.add_argument("--upload", action="store_true")
     args = parser.parse_args()
 
-    model = YOLO(args.weights)
-    exported = Path(model.export(format="onnx", imgsz=SIZE, opset=17, simplify=True))
+    weights = Path(args.weights).resolve() if Path(args.weights).exists() else args.weights
+    out = Path.cwd() / ".models"
+    # Ultralytics downloads weights and writes exports into the working
+    # directory: do both in a throwaway folder, not in the repository.
+    with tempfile.TemporaryDirectory() as workdir:
+        os.chdir(workdir)
+        model = YOLO(weights)
+        onnx = Path(model.export(format="onnx", imgsz=SIZE, opset=17, simplify=True)).read_bytes()
     publish(
-        exported.read_bytes(),
+        onnx,
+        out=out,
         name="object-detector",
         version=args.version,
         metadata={

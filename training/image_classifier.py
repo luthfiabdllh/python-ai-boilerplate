@@ -1,11 +1,14 @@
 """Example: image classifier (PyTorch/torchvision → ONNX).
 
-    uv run --group training --with torch --with torchvision python training/image_classifier.py
+    uv run --no-project --managed-python --python 3.13 \
+        --with torch --with torchvision --with onnx --with numpy \
+        python training/image_classifier.py
 
 Exports a pretrained MobileNetV3-Small (ImageNet, 1000 labels). For your own
 classes fine-tune it (or any torchvision/timm model) first, then export the
 same way and put your labels in the metadata. PyTorch is not part of the
-`training` group because of its size; `--with` pulls it for this run only.
+`training` group because of its size: the command above runs it in a
+throwaway environment (uv-managed Python, which ships every stdlib module).
 """
 
 import argparse

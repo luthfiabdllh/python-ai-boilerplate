@@ -24,7 +24,10 @@ def split_csv(value: object) -> object:
 
 
 class _BaseSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
+    # env_ignore_empty: `FOO=` in .env means "not set" (use the default), not "".
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", frozen=True, env_ignore_empty=True
+    )
 
     app_env: AppEnv = "development"
 
@@ -45,6 +48,9 @@ class Settings(_BaseSettings):
     port: int = Field(default=8000, ge=1, le=65535)
     #: Swagger UI + /openapi.json. Empty = on everywhere except production.
     api_docs: bool | None = None
+    #: Largest request body accepted (413 above). Keep it >= the biggest upload
+    #: a module allows (e.g. INFERENCE_MAX_IMAGE_BYTES).
+    max_request_bytes: int = Field(default=10 * 1024 * 1024 + 64 * 1024, ge=1024)
 
     # ── Modules ──────────────────────────────────────────────────────────────
     #: Enabled modules, comma-separated (see `app.modules.AVAILABLE_MODULES`).

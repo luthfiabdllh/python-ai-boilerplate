@@ -154,3 +154,13 @@ async def test_startup_fails_when_dimensions_do_not_match_the_column() -> None:
     with pytest.raises(RuntimeError, match=r"vector\(1536\) but RAG_EMBEDDING_DIMENSIONS=768"):
         async with LifespanManager(app):
             pass
+
+
+async def test_starts_without_a_database_and_reports_not_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://app:app@127.0.0.1:1/nowhere")
+    async with rag_app(sql_module()) as (_app, client):
+        ready = await client.get("/health/ready")
+    assert ready.status_code == 503
+    assert ready.json()["error"]["database"]["status"] == "down"

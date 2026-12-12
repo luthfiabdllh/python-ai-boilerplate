@@ -26,6 +26,11 @@ dependencies = [
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv]
+# Always a uv-managed CPython (python-build-standalone): every stdlib module
+# (lzma, sqlite3, …) and the same interpreter locally, in CI and in Docker.
+python-preference = "only-managed"
+
 [tool.uv.build-backend]
 module-name = "app"
 

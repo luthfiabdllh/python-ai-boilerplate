@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import Database
 from app.core.health import HealthStatus
@@ -132,7 +133,13 @@ async def _embedding_column(database: Database) -> str | None:
 
 @asynccontextmanager
 async def _verify_schema(database: Database, dimensions: int) -> AsyncIterator[None]:
-    column = await _embedding_column(database)
+    try:
+        column = await _embedding_column(database)
+    except (OSError, SQLAlchemyError) as exc:
+        # Unreachable database: start anyway, /health/ready reports it until it is back.
+        log.error("rag_database_unreachable", error=f"{type(exc).__name__}: {exc}")
+        yield
+        return
     if column is None:
         log.error("rag_schema_missing", hint="run `make db-migrate` (alembic upgrade head)")
     elif column != f"vector({dimensions})":

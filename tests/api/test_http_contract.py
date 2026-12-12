@@ -1,5 +1,7 @@
 """Envelope, error mapping and X-Request-Id — the contract shared with nest-boilerplate."""
 
+from collections.abc import AsyncIterator
+
 import pytest
 
 from app.shared.utils.ids import is_uuid7
@@ -104,3 +106,30 @@ async def test_openapi_documents_the_envelope() -> None:
     create = schema["paths"]["/v1/notes"]["post"]
     assert "ApiResponse_NoteOut_" in str(create["responses"]["201"])
     assert "ApiErrorResponse" in str(create["responses"]["401"])
+
+
+async def test_oversized_bodies_are_rejected_before_reading() -> None:
+    settings = make_settings(modules=["notes"], max_request_bytes=2_048)
+    async with running_app(settings, NOTES) as (_app, client):
+        declared = await client.post(
+            "/v1/notes", json={"noteText": "x" * 4_000}, headers={"X-Request-Id": "big-1"}
+        )
+
+        async def chunks() -> AsyncIterator[bytes]:  # no Content-Length: counted while streaming
+            for _ in range(10):
+                yield b"x" * 1_000
+
+        streamed = await client.post(
+            "/v1/notes", content=chunks(), headers={"content-type": "application/json"}
+        )
+        small = await client.post("/v1/notes", json={"noteText": "fine"})
+
+    assert declared.status_code == 413
+    assert declared.json()["error"] == {
+        "code": "PAYLOAD_TOO_LARGE",
+        "message": "The request body is too large.",
+        "details": {"maxBytes": 2_048},
+        "requestId": "big-1",
+    }
+    assert streamed.status_code == 413
+    assert small.status_code == 201

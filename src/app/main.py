@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from app.core.config import Settings
 from app.core.container import Container
 from app.core.health import health_router
+from app.core.http.body_limit import BodyLimitMiddleware
 from app.core.http.envelope import ApiErrorResponse
 from app.core.http.errors import register_exception_handlers
 from app.core.http.request_context import RequestContextMiddleware
@@ -82,6 +83,8 @@ def create_app(
         openapi_url="/openapi.json" if docs else None,
     )
     app.state.container = container
+    # Added last = outermost: the request id exists before the body limit answers.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
     app.include_router(health_router())
