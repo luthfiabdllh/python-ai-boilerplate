@@ -7,6 +7,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.0",
     "pydantic>=2.14.4",
+    "pydantic-ai-slim[google,openai]>=2.81.0",
     "pydantic-settings>=2.16.4",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.56.0",
@@ -103,3 +104,27 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
 ]
+
+[[tool.importlinter.contracts]]
+name = "modules never import each other (use the buses + app.shared.contracts)"
+type = "independence"
+modules = ["app.modules.*"]
+
+[[tool.importlinter.contracts]]
+name = "hexagonal layers inside every module"
+type = "layers"
+containers = ["app.modules.*"]
+layers = ["module", "presentation | infrastructure", "application", "domain"]
+exhaustive = false
+
+[[tool.importlinter.contracts]]
+name = "module domains are framework-free and know nothing of core"
+type = "forbidden"
+source_modules = ["app.modules.*.domain"]
+forbidden_modules = ["app.core", "fastapi", "starlette", "pydantic", "pydantic_ai", "sqlalchemy", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "module application layers use ports, not frameworks or adapters"
+type = "forbidden"
+source_modules = ["app.modules.*.application"]
+forbidden_modules = ["app.core.llm", "app.core.http", "fastapi", "starlette", "pydantic_ai", "sqlalchemy", "httpx"]

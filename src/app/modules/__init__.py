@@ -5,8 +5,16 @@ Each entry is a factory that imports the module lazily, so a disabled module
 other: they talk through the buses and `app.shared.contracts`.
 """
 
-from app.core.modules import ModuleFactory
+from app.core.modules import AppModule, ModuleFactory
+
+
+def _chat() -> AppModule:
+    from app.modules.chat.module import ChatModule
+
+    return ChatModule()
+
 
 AVAILABLE_MODULES: dict[str, ModuleFactory] = {
+    "chat": _chat,
     # generator:modules  # noqa: ERA001
 }

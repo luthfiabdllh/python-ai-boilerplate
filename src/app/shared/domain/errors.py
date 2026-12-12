@@ -16,6 +16,7 @@ type DomainErrorKind = Literal[
     "not_found",  # 404
     "conflict",  # 409
     "payload_too_large",  # 413
+    "rate_limited",  # 429
     "unavailable",  # 503
     "timeout",  # 504
 ]

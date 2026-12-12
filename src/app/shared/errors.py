@@ -29,4 +29,25 @@ class ErrorCode(StrEnum):
     # ── Service-to-service auth ──────────────────────────────────────────────
     #: A `/v1` route called without a valid `X-Api-Key`.
     API_KEY_INVALID = "API_KEY_INVALID"
+
+    # ── LLM (app.core.llm, shared by every module that calls a model) ───────
+    #: The requested model alias is not in LLM_MODELS.
+    LLM_MODEL_UNKNOWN = "LLM_MODEL_UNKNOWN"
+    #: The provider is rate limiting or out of quota; retry later.
+    LLM_RATE_LIMITED = "LLM_RATE_LIMITED"
+    #: The provider is down, overloaded, unreachable or misconfigured.
+    LLM_UNAVAILABLE = "LLM_UNAVAILABLE"
+    #: The model did not answer within the configured timeout.
+    LLM_TIMEOUT = "LLM_TIMEOUT"
+    #: The conversation does not fit the model's context window.
+    LLM_CONTEXT_TOO_LONG = "LLM_CONTEXT_TOO_LONG"
+    #: The model's answer could not be validated (structured output).
+    LLM_OUTPUT_INVALID = "LLM_OUTPUT_INVALID"
+    # ── chat ─────────────────────────────────────────────────────────────────
+    #: Empty conversation, last message not from the user, or an empty message.
+    CHAT_CONVERSATION_INVALID = "CHAT_CONVERSATION_INVALID"
+    #: Too many messages or characters (CHAT_MAX_MESSAGES / CHAT_MAX_INPUT_CHARS).
+    CHAT_INPUT_TOO_LARGE = "CHAT_INPUT_TOO_LARGE"
+    #: The model's structured answer broke a task rule (e.g. a label not offered).
+    CHAT_TASK_OUTPUT_INVALID = "CHAT_TASK_OUTPUT_INVALID"
     # generator:error-codes  # noqa: ERA001
