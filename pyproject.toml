@@ -1,6 +1,6 @@
 [project]
 name = "python-ai-boilerplate"
-version = "0.1.0"
+version = "0.2.0"
 description = "AI service template: modular monolith (hexagonal + CQRS) with chat, RAG, ONNX inference and agents."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
