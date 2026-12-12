@@ -2,7 +2,7 @@
 
 Template layanan AI berbasis Python: **modular monolith** (hexagonal + CQRS per modul), pasangan dari `nest-boilerplate` dan `next-boilerplate`. Kontraknya sama dengan Nest: envelope `{ success, data, error, meta }`, kode error yang stabil, `X-Request-Id`, `/health/live|ready`, dan `X-Api-Key`.
 
-> Status: **F2**: foundation + modul `chat`. RAG, inference (ONNX), dan agents menyusul di F3–F5. Dokumentasi lengkap ada di F6.
+> Status: **F3**: foundation + modul `chat` + `rag`. Inference (ONNX) dan agents menyusul di F4–F5. Dokumentasi lengkap ada di F6.
 
 ## Mulai cepat
 
@@ -12,9 +12,11 @@ cp .env.example .env
 make install               # .venv + dependensi (Python 3.13 diunduh otomatis oleh uv)
 make dev                   # http://localhost:8000/docs
 make check                 # lint + mypy + aturan arsitektur + test (= CI)
+make db-up db-migrate      # Postgres (pgvector) lokal + migrasi, untuk modul rag
+make test-int              # test integrasi dengan Postgres sungguhan
 ```
 
-Dengan Docker: `docker compose up --build`.
+Dengan Docker: `docker compose up --build`. Urutannya postgres → migrate (`alembic upgrade head`) → app.
 
 ## Struktur
 
@@ -43,3 +45,21 @@ Aktifkan dengan `MODULES=chat`. Model dipilih lewat alias di `LLM_MODELS` (provi
 - System prompt ada di `src/app/modules/chat/prompts/system.md`. Ubah file ini untuk memberi persona sesuai proyek.
 - Menambah task: buat `application/tasks/<nama>.py` dan `prompts/tasks/<nama>.md`, lalu daftarkan di `TASKS`. Route dan skema OpenAPI-nya terbentuk otomatis.
 - Layanan ini stateless: riwayat percakapan disimpan oleh backend (Nest) dan dikirim di setiap request.
+
+## Modul `rag`
+
+Aktifkan dengan `MODULES=rag`. Modul ini butuh PostgreSQL + pgvector (`DATABASE_URL`) dan migrasi (`make db-migrate`). Embedding diatur lewat `RAG_EMBEDDING_MODEL` dan memakai API key `LLM_*` yang sama. Default-nya `mock:hash`, jadi bisa dicoba tanpa API key.
+
+| Endpoint | Fungsi |
+|---|---|
+| `POST /v1/rag/documents` | Ingest teks/markdown. Bersifat upsert per `(namespace, externalId)`: konten yang sama dilewati, konten berbeda menggantikan chunk lama |
+| `GET /v1/rag/documents?namespace=` | Daftar dokumen (dengan pagination) |
+| `GET` / `DELETE /v1/rag/documents/{externalId}?namespace=` | Detail / hapus dokumen |
+| `POST /v1/rag/search` | Hybrid search (vektor + full-text, digabung dengan RRF), dengan `filter` metadata |
+| `POST /v1/rag/answer` | Jawaban dengan sitasi `[n]`. Kalau tidak ada sumber yang cukup relevan, kembali pesan "tidak ditemukan" tanpa memanggil LLM |
+| `POST /v1/rag/answer/stream` | Sama, sebagai SSE: `start` (sources) → `delta`* → `done` \| `error` |
+
+- Ingest massal dari folder: `uv run python -m app.cli rag-ingest ./docs --namespace kb`
+- Chunking: dipotong per heading markdown, lalu dibagi per ±`RAG_CHUNK_SIZE` token dengan overlap.
+- `RAG_EMBEDDING_DIMENSIONS` harus sama dengan kolom `vector(N)` hasil migrasi. App menolak start kalau berbeda.
+- Modul lain bisa mencari lewat kontrak `SearchKnowledge` di QueryBus (`app/shared/contracts/rag.py`), tanpa import langsung.

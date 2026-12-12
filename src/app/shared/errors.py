@@ -50,4 +50,10 @@ class ErrorCode(StrEnum):
     CHAT_INPUT_TOO_LARGE = "CHAT_INPUT_TOO_LARGE"
     #: The model's structured answer broke a task rule (e.g. a label not offered).
     CHAT_TASK_OUTPUT_INVALID = "CHAT_TASK_OUTPUT_INVALID"
+    # ── rag ──────────────────────────────────────────────────────────────────
+    RAG_DOCUMENT_NOT_FOUND = "RAG_DOCUMENT_NOT_FOUND"
+    #: Content over RAG_MAX_DOCUMENT_CHARS.
+    RAG_DOCUMENT_TOO_LARGE = "RAG_DOCUMENT_TOO_LARGE"
+    #: The embedding model returned vectors of another size than RAG_EMBEDDING_DIMENSIONS.
+    RAG_EMBEDDING_MISMATCH = "RAG_EMBEDDING_MISMATCH"
     # generator:error-codes  # noqa: ERA001

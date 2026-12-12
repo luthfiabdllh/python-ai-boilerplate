@@ -14,7 +14,14 @@ def _chat() -> AppModule:
     return ChatModule()
 
 
+def _rag() -> AppModule:
+    from app.modules.rag.module import RagModule
+
+    return RagModule()
+
+
 AVAILABLE_MODULES: dict[str, ModuleFactory] = {
     "chat": _chat,
+    "rag": _rag,
     # generator:modules  # noqa: ERA001
 }

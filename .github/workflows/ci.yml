@@ -38,18 +38,39 @@ jobs:
           }
 
   # ──────────────────────────────────────────────────────────────────────────
-  # Unit + API tests
+  # Unit + API tests, then integration tests against PostgreSQL + pgvector
   # ──────────────────────────────────────────────────────────────────────────
   test:
     name: Tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U app -d app_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app_test
+      DATABASE_URL_TEST: postgresql://app:app@localhost:5432/app_test
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run pytest --cov --cov-report=term --cov-report=xml
+      - name: Migrations apply and match the ORM
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+      - name: Unit + API tests
+        run: uv run pytest --cov --cov-report=term
+      - name: Integration tests
+        run: uv run pytest -m integration --cov --cov-append --cov-report=term --cov-report=xml
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7

@@ -57,6 +57,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         async with AsyncExitStack() as stack:
+            stack.push_async_callback(container.aclose)  # runs last, also on failed startup
             for module_lifespan in ctx.lifespans:
                 await stack.enter_async_context(module_lifespan())
             if not settings.api_keys:

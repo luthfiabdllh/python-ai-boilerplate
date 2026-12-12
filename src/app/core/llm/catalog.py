@@ -7,15 +7,13 @@ variables except `LlmSettings`.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from functools import cached_property
 
 from pydantic_ai.models import Model
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
-from pydantic_ai.providers.google import GoogleProvider
-from pydantic_ai.providers.openai import OpenAIProvider
 
 from app.core.llm.mock import mock_model
+from app.core.llm.providers import Providers
 from app.core.llm.settings import DEFAULT_ALIAS, LlmSettings, ModelSpec
 from app.shared.domain.errors import DomainError
 from app.shared.errors import ErrorCode
@@ -33,9 +31,14 @@ class LlmCatalog:
     or a `FunctionModel` in tests."""
 
     def __init__(
-        self, settings: LlmSettings, *, overrides: Mapping[str, Model] | None = None
+        self,
+        settings: LlmSettings,
+        *,
+        overrides: Mapping[str, Model] | None = None,
+        providers: Providers | None = None,
     ) -> None:
         self.settings = settings
+        self.providers = providers or Providers(settings)
         self._specs = settings.specs
         unknown = set(overrides or {}) - set(self._specs)
         if unknown:
@@ -63,28 +66,10 @@ class LlmCatalog:
     def _build(self, spec: ModelSpec) -> Model:
         match spec.provider:
             case "openai":
-                return OpenAIResponsesModel(spec.model, provider=self._openai)
+                return OpenAIResponsesModel(spec.model, provider=self.providers.openai)
             case "openai-compatible":
-                return OpenAIChatModel(spec.model, provider=self._openai_compatible)
+                return OpenAIChatModel(spec.model, provider=self.providers.openai_compatible)
             case "google":
-                return GoogleModel(spec.model, provider=self._google)
+                return GoogleModel(spec.model, provider=self.providers.google)
             case "mock":
                 return mock_model(spec.model)
-
-    @cached_property
-    def _openai(self) -> OpenAIProvider:
-        s = self.settings
-        return OpenAIProvider(base_url=s.openai_base_url, api_key=s.openai_api_key)
-
-    @cached_property
-    def _openai_compatible(self) -> OpenAIProvider:
-        s = self.settings
-        # Local servers (Ollama, vLLM) usually ignore the key but the SDK requires one.
-        return OpenAIProvider(
-            base_url=s.openai_compatible_base_url,
-            api_key=s.openai_compatible_api_key or "not-needed",
-        )
-
-    @cached_property
-    def _google(self) -> GoogleProvider:
-        return GoogleProvider(api_key=self.settings.google_api_key)

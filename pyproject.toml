@@ -5,10 +5,14 @@ description = "AI service template: modular monolith (hexagonal + CQRS) with cha
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.168.0",
+    "pgvector>=0.5.1",
     "pydantic>=2.14.4",
     "pydantic-ai-slim[google,openai]>=2.81.0",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.56.0",
 ]
@@ -57,7 +61,7 @@ warn_required_dynamic_aliases = true
 # ── Pytest ───────────────────────────────────────────────────────────────────
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --strict-config"
+addopts = "-ra --strict-markers --strict-config -m 'not integration'"
 markers = ["integration: needs real infrastructure (PostgreSQL, MinIO)"]
 filterwarnings = ["error"]
 

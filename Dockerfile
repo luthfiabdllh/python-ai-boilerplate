@@ -2,6 +2,7 @@
 #
 #   docker build -t ai-service .
 #   docker run -p 8000:8000 -e API_KEYS=change-me ai-service
+#   docker run --rm -e DATABASE_URL=… ai-service alembic upgrade head   (migrations)
 #
 # The runtime image has the virtualenv only (no uv, no sources, no dev
 # dependencies), runs as the non-root `app` user (uid 10001) and defaults to
@@ -43,6 +44,9 @@ RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
+# Migrations run from the same image: `docker run … alembic upgrade head`.
+COPY --chown=app:app alembic.ini ./
+COPY --chown=app:app migrations ./migrations
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \

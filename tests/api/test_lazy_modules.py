@@ -6,7 +6,8 @@ import sys
 from app.core.config import Settings
 from app.main import create_app
 create_app(Settings(_env_file=None, app_env="test", modules=[], log_level="ERROR"))
-print("pydantic_ai" in sys.modules, "app.modules.chat" in sys.modules)
+heavy = ["pydantic_ai", "sqlalchemy", "asyncpg", "pgvector", "app.modules.chat", "app.modules.rag"]
+print(*[name for name in heavy if name in sys.modules])
 """
 
 
@@ -15,4 +16,4 @@ def test_disabled_modules_and_their_dependencies_are_not_imported() -> None:
     result = subprocess.run(  # noqa: S603
         [sys.executable, "-c", SCRIPT], capture_output=True, text=True, check=True
     )
-    assert result.stdout.split() == ["False", "False"]
+    assert result.stdout.split() == []

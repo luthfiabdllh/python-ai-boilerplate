@@ -1,21 +1,76 @@
 # Local development stack: `docker compose up --build`
 # The API runs the production image with development settings. For hot reload
-# run it on the host instead (`make dev`) and keep only the backing services here.
+# run it on the host instead (`make dev`) with only the backing services here
+# (`docker compose up -d postgres`).
 name: python-ai-boilerplate
+
+x-app: &app
+  build:
+    context: .
+    args:
+      APP_VERSION: local
+  image: python-ai-boilerplate:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    APP_ENV: ${APP_ENV:-development}
+    LOG_FORMAT: ${LOG_FORMAT:-console}
+    MODULES: ${MODULES:-chat,rag}
+    DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app
 
 services:
   app:
-    build:
-      context: .
-      args:
-        APP_VERSION: local
-    image: python-ai-boilerplate:local
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      APP_ENV: ${APP_ENV:-development}
-      LOG_FORMAT: ${LOG_FORMAT:-console}
+    <<: *app
     ports:
       - "${PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
+
+  # One-off: applies Alembic migrations, then exits.
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Integration tests (`make test-int`): throwaway data in memory.
+  postgres-test:
+    image: pgvector/pgvector:pg18
+    profiles: [test]
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
