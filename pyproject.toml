@@ -7,11 +7,16 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "boto3>=1.44.23",
     "fastapi>=0.168.0",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "pgvector>=0.5.1",
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
-    "pydantic-ai-slim[google,openai]>=2.81.0",
+    "pydantic-ai-slim[google,mcp,openai]>=2.81.0",
     "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.34",
     "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.56.0",
@@ -40,6 +45,9 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ARG"]
+# Predictors and runtimes implement interfaces: not every implementation needs every argument.
+"src/app/modules/inference/application/predictors/*" = ["ARG002"]
+"src/app/modules/inference/infrastructure/*" = ["ARG002"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -52,6 +60,10 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 files = ["src", "tests"]
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "skl2onnx.*", "sklearn.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -101,12 +113,21 @@ forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "pydantic
 dev = [
     "anyio>=4.16.0",
     "asgi-lifespan>=2.1.0",
+    "fastmcp-slim[server]>=4.2.5",
     "httpx>=0.29.0",
     "import-linter>=2.17",
+    "moto>=5.2.7",
     "mypy>=2.4.1",
+    "onnx>=1.23.2",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
+    "types-boto3[s3]>=1.44.23",
+]
+training = [
+    "onnx>=1.23.2",
+    "scikit-learn>=1.10.0",
+    "skl2onnx>=1.21.0",
 ]
 
 [[tool.importlinter.contracts]]

@@ -845,10 +845,790 @@
           }
         }
       }
+    },
+    "/v1/inference/models": {
+      "get": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Model status per predictor",
+        "operationId": "models_v1_inference_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_ModelStatusOut__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/models/reload": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Reload models from the manifest",
+        "operationId": "reload_v1_inference_models_reload_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReloadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_ModelStatusOut__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/predictors": {
+      "get": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Predictors with their input/output schemas",
+        "operationId": "list_predictors_v1_inference_predictors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_PredictorInfo__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/tabular-classifier": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Classifies rows of named features.",
+        "operationId": "inference_tabular_classifier",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TabularInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PredictionResult_TabularOutput__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/forecast": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Forecasts the next `horizon` steps of a time series.",
+        "operationId": "inference_forecast",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PredictionResult_ForecastOutput__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/image-classifier": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Classifies an uploaded image.",
+        "operationId": "inference_image_classifier",
+        "parameters": [
+          {
+            "name": "topK",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "description": "How many labels to return.",
+              "default": 3,
+              "title": "Topk"
+            },
+            "description": "How many labels to return."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_inference_image_classifier"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PredictionResult_ClassifyImageOutput__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inference/object-detector": {
+      "post": {
+        "tags": [
+          "inference"
+        ],
+        "summary": "Detects objects in an uploaded image (boxes, labels, counts).",
+        "operationId": "inference_object_detector",
+        "parameters": [
+          {
+            "name": "confidence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Minimum score. Empty = model default.",
+              "title": "Confidence"
+            },
+            "description": "Minimum score. Empty = model default."
+          },
+          {
+            "name": "iou",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 1,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "NMS overlap threshold. Empty = model default.",
+              "title": "Iou"
+            },
+            "description": "NMS overlap threshold. Empty = model default."
+          },
+          {
+            "name": "maxDetections",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Maxdetections"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_inference_object_detector"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PredictionResult_DetectOutput__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Agents and their tools",
+        "operationId": "list_agents_v1_agents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_AgentInfo__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{name}/run": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Run an agent (one turn, or continue after approvals)",
+        "operationId": "run_v1_agents__name__run_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AgentRunOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{name}/stream": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Run an agent (SSE)",
+        "description": "Server-Sent Events, in this order:\n\n| event         | data                                                     |\n|---------------|----------------------------------------------------------|\n| `start`       | `{ model }`                                              |\n| `delta`       | `{ text }` — repeated; concatenate them                  |\n| `tool_call`   | `{ toolCallId, tool, args }`                             |\n| `tool_result` | `{ toolCallId, tool, content, ok }`                      |\n| `done`        | `AgentRunOut` (same as `POST …/run`, includes `state`)   |\n| `error`       | `{ code, message, details?, requestId }`                 |",
+        "operationId": "stream_v1_agents__name__stream_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid X-Api-Key",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AgentInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "requiredContext": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requiredcontext"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "tools",
+          "model",
+          "requiredContext"
+        ],
+        "title": "AgentInfo"
+      },
+      "AgentRunOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "awaiting_approval"
+            ],
+            "title": "Status"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "pendingApprovals": {
+            "items": {
+              "$ref": "#/components/schemas/PendingApprovalOut"
+            },
+            "type": "array",
+            "title": "Pendingapprovals"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/app__modules__agents__presentation__router__UsageOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "output",
+          "pendingApprovals",
+          "state",
+          "model",
+          "usage"
+        ],
+        "title": "AgentRunOut"
+      },
       "AnswerOut": {
         "properties": {
           "answer": {
@@ -886,7 +1666,7 @@
             "title": "Model"
           },
           "usage": {
-            "$ref": "#/components/schemas/UsageOut"
+            "$ref": "#/components/schemas/app__modules__rag__presentation__schemas__UsageOut"
           }
         },
         "type": "object",
@@ -985,6 +1765,41 @@
           "error"
         ],
         "title": "ApiErrorResponse"
+      },
+      "ApiResponse_AgentRunOut_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AgentRunOut"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[AgentRunOut]"
       },
       "ApiResponse_AnswerOut_": {
         "properties": {
@@ -1126,6 +1941,146 @@
         ],
         "title": "ApiResponse[IngestOut]"
       },
+      "ApiResponse_PredictionResult_ClassifyImageOutput__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PredictionResult_ClassifyImageOutput_"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PredictionResult[ClassifyImageOutput]]"
+      },
+      "ApiResponse_PredictionResult_DetectOutput__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PredictionResult_DetectOutput_"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PredictionResult[DetectOutput]]"
+      },
+      "ApiResponse_PredictionResult_ForecastOutput__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PredictionResult_ForecastOutput_"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PredictionResult[ForecastOutput]]"
+      },
+      "ApiResponse_PredictionResult_TabularOutput__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PredictionResult_TabularOutput_"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PredictionResult[TabularOutput]]"
+      },
       "ApiResponse_TaskResult_ClassifyOutput__": {
         "properties": {
           "success": {
@@ -1195,6 +2150,45 @@
           "data"
         ],
         "title": "ApiResponse[TaskResult[SummarizeOutput]]"
+      },
+      "ApiResponse_list_AgentInfo__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AgentInfo"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[AgentInfo]]"
       },
       "ApiResponse_list_DocumentOut__": {
         "properties": {
@@ -1313,6 +2307,84 @@
         ],
         "title": "ApiResponse[list[ModelOut]]"
       },
+      "ApiResponse_list_ModelStatusOut__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ModelStatusOut"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[ModelStatusOut]]"
+      },
+      "ApiResponse_list_PredictorInfo__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PredictorInfo"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaginationMeta"
+              },
+              {
+                "$ref": "#/components/schemas/CursorMeta"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[PredictorInfo]]"
+      },
       "ApiResponse_list_TaskInfo__": {
         "properties": {
           "success": {
@@ -1352,6 +2424,97 @@
         ],
         "title": "ApiResponse[list[TaskInfo]]"
       },
+      "ApprovalIn": {
+        "properties": {
+          "toolCallId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Toolcallid"
+          },
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "toolCallId",
+          "approved"
+        ],
+        "title": "ApprovalIn"
+      },
+      "Body_inference_image_classifier": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "The image (JPEG, PNG, WebP, …)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_inference_image_classifier"
+      },
+      "Body_inference_object_detector": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "The image (JPEG, PNG, WebP, …)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_inference_object_detector"
+      },
+      "Box": {
+        "properties": {
+          "x1": {
+            "type": "number",
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "title": "Y1"
+          },
+          "x2": {
+            "type": "number",
+            "title": "X2"
+          },
+          "y2": {
+            "type": "number",
+            "title": "Y2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "title": "Box"
+      },
       "ChatReply": {
         "properties": {
           "message": {
@@ -1362,7 +2525,7 @@
             "title": "Model"
           },
           "usage": {
-            "$ref": "#/components/schemas/UsageOut"
+            "$ref": "#/components/schemas/app__modules__chat__presentation__schemas__UsageOut"
           }
         },
         "type": "object",
@@ -1480,6 +2643,32 @@
           "heading"
         ],
         "title": "CitationOut"
+      },
+      "ClassifyImageOutput": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/LabelScore"
+            },
+            "type": "array",
+            "title": "Top"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence",
+          "top"
+        ],
+        "title": "ClassifyImageOutput"
       },
       "ClassifyInput": {
         "properties": {
@@ -1636,6 +2825,62 @@
         ],
         "title": "CursorMeta"
       },
+      "DetectOutput": {
+        "properties": {
+          "imageWidth": {
+            "type": "integer",
+            "title": "Imagewidth"
+          },
+          "imageHeight": {
+            "type": "integer",
+            "title": "Imageheight"
+          },
+          "detections": {
+            "items": {
+              "$ref": "#/components/schemas/Detection"
+            },
+            "type": "array",
+            "title": "Detections"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imageWidth",
+          "imageHeight",
+          "detections",
+          "counts"
+        ],
+        "title": "DetectOutput"
+      },
+      "Detection": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "box": {
+            "$ref": "#/components/schemas/Box"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence",
+          "box"
+        ],
+        "title": "Detection"
+      },
       "DocumentOut": {
         "properties": {
           "id": {
@@ -1731,6 +2976,67 @@
           "message"
         ],
         "title": "ErrorDetail"
+      },
+      "ForecastInput": {
+        "properties": {
+          "history": {
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "History",
+            "description": "Past observations, oldest first, exactly `window` of them."
+          }
+        },
+        "type": "object",
+        "required": [
+          "history"
+        ],
+        "title": "ForecastInput"
+      },
+      "ForecastOutput": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "points"
+        ],
+        "title": "ForecastOutput"
+      },
+      "ForecastPoint": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step",
+            "description": "1 = the next step after the last observation."
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "value"
+        ],
+        "title": "ForecastPoint"
       },
       "HistoryMessage": {
         "properties": {
@@ -1885,6 +3191,24 @@
         ],
         "title": "IngestRequest"
       },
+      "LabelScore": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence"
+        ],
+        "title": "LabelScore"
+      },
       "MessageIn": {
         "properties": {
           "role": {
@@ -1986,6 +3310,100 @@
         ],
         "title": "ModelOut"
       },
+      "ModelStatusOut": {
+        "properties": {
+          "predictor": {
+            "type": "string",
+            "title": "Predictor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "task": {
+            "type": "string",
+            "title": "Task"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "loadedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loadedat"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "change": {
+            "type": "string",
+            "title": "Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictor",
+          "model",
+          "task",
+          "status",
+          "version",
+          "sha256",
+          "source",
+          "loadedAt",
+          "error",
+          "change"
+        ],
+        "title": "ModelStatusOut"
+      },
       "PaginationMeta": {
         "properties": {
           "page": {
@@ -2013,6 +3431,294 @@
           "totalPages"
         ],
         "title": "PaginationMeta"
+      },
+      "PendingApprovalOut": {
+        "properties": {
+          "toolCallId": {
+            "type": "string",
+            "title": "Toolcallid"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          }
+        },
+        "type": "object",
+        "required": [
+          "toolCallId",
+          "tool",
+          "args"
+        ],
+        "title": "PendingApprovalOut"
+      },
+      "PredictionResult_ClassifyImageOutput_": {
+        "properties": {
+          "predictor": {
+            "type": "string",
+            "title": "Predictor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "output": {
+            "$ref": "#/components/schemas/ClassifyImageOutput"
+          },
+          "durationMs": {
+            "type": "number",
+            "title": "Durationms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictor",
+          "model",
+          "version",
+          "output",
+          "durationMs"
+        ],
+        "title": "PredictionResult[ClassifyImageOutput]"
+      },
+      "PredictionResult_DetectOutput_": {
+        "properties": {
+          "predictor": {
+            "type": "string",
+            "title": "Predictor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "output": {
+            "$ref": "#/components/schemas/DetectOutput"
+          },
+          "durationMs": {
+            "type": "number",
+            "title": "Durationms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictor",
+          "model",
+          "version",
+          "output",
+          "durationMs"
+        ],
+        "title": "PredictionResult[DetectOutput]"
+      },
+      "PredictionResult_ForecastOutput_": {
+        "properties": {
+          "predictor": {
+            "type": "string",
+            "title": "Predictor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "output": {
+            "$ref": "#/components/schemas/ForecastOutput"
+          },
+          "durationMs": {
+            "type": "number",
+            "title": "Durationms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictor",
+          "model",
+          "version",
+          "output",
+          "durationMs"
+        ],
+        "title": "PredictionResult[ForecastOutput]"
+      },
+      "PredictionResult_TabularOutput_": {
+        "properties": {
+          "predictor": {
+            "type": "string",
+            "title": "Predictor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "output": {
+            "$ref": "#/components/schemas/TabularOutput"
+          },
+          "durationMs": {
+            "type": "number",
+            "title": "Durationms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictor",
+          "model",
+          "version",
+          "output",
+          "durationMs"
+        ],
+        "title": "PredictionResult[TabularOutput]"
+      },
+      "PredictorInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "task": {
+            "type": "string",
+            "title": "Task"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "input": {
+            "type": "string",
+            "title": "Input",
+            "description": "`json` body or `image` multipart upload."
+          },
+          "inputSchema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputschema"
+          },
+          "outputSchema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Outputschema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "task",
+          "model",
+          "description",
+          "input",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "title": "PredictorInfo"
+      },
+      "ReloadRequest": {
+        "properties": {
+          "predictors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predictors",
+            "description": "Empty = every predictor."
+          }
+        },
+        "type": "object",
+        "title": "ReloadRequest"
+      },
+      "RunRequestBody": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State",
+            "description": "`state` from the previous response."
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalIn"
+            },
+            "type": "array",
+            "title": "Approvals"
+          },
+          "context": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Context",
+            "description": "Values tools may use, e.g. `namespace`, `userId`."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model alias; empty = the agent's default."
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          }
+        },
+        "type": "object",
+        "title": "RunRequestBody"
       },
       "SearchRequest": {
         "properties": {
@@ -2178,6 +3884,70 @@
         ],
         "title": "SummarizeTaskRequest"
       },
+      "TabularInput": {
+        "properties": {
+          "rows": {
+            "items": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Rows",
+            "description": "One object per prediction: feature name → value."
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "title": "TabularInput"
+      },
+      "TabularOutput": {
+        "properties": {
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/TabularPrediction"
+            },
+            "type": "array",
+            "title": "Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictions"
+        ],
+        "title": "TabularOutput"
+      },
+      "TabularPrediction": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "probabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "confidence",
+          "probabilities"
+        ],
+        "title": "TabularPrediction"
+      },
       "TaskInfo": {
         "properties": {
           "name": {
@@ -2231,7 +4001,7 @@
             "title": "Model"
           },
           "usage": {
-            "$ref": "#/components/schemas/UsageOut"
+            "$ref": "#/components/schemas/app__modules__chat__presentation__schemas__UsageOut"
           }
         },
         "type": "object",
@@ -2262,7 +4032,7 @@
             "title": "Model"
           },
           "usage": {
-            "$ref": "#/components/schemas/UsageOut"
+            "$ref": "#/components/schemas/app__modules__chat__presentation__schemas__UsageOut"
           }
         },
         "type": "object",
@@ -2275,7 +4045,58 @@
         ],
         "title": "TaskResult[SummarizeOutput]"
       },
-      "UsageOut": {
+      "app__modules__agents__presentation__router__UsageOut": {
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "toolCalls": {
+            "type": "integer",
+            "title": "Toolcalls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "requests",
+          "toolCalls"
+        ],
+        "title": "UsageOut"
+      },
+      "app__modules__chat__presentation__schemas__UsageOut": {
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inputTokens",
+          "outputTokens",
+          "requests"
+        ],
+        "title": "UsageOut"
+      },
+      "app__modules__rag__presentation__schemas__UsageOut": {
         "properties": {
           "inputTokens": {
             "type": "integer",

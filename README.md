@@ -2,7 +2,7 @@
 
 Template layanan AI berbasis Python: **modular monolith** (hexagonal + CQRS per modul), pasangan dari `nest-boilerplate` dan `next-boilerplate`. Kontraknya sama dengan Nest: envelope `{ success, data, error, meta }`, kode error yang stabil, `X-Request-Id`, `/health/live|ready`, dan `X-Api-Key`.
 
-> Status: **F3**: foundation + modul `chat` + `rag`. Inference (ONNX) dan agents menyusul di F4–F5. Dokumentasi lengkap ada di F6.
+> Status: **F5**: foundation + modul `chat`, `rag`, `inference`, `agents`. Ops dan dokumentasi lengkap menyusul di F6.
 
 ## Mulai cepat
 
@@ -63,3 +63,46 @@ Aktifkan dengan `MODULES=rag`. Modul ini butuh PostgreSQL + pgvector (`DATABASE_
 - Chunking: dipotong per heading markdown, lalu dibagi per ±`RAG_CHUNK_SIZE` token dengan overlap.
 - `RAG_EMBEDDING_DIMENSIONS` harus sama dengan kolom `vector(N)` hasil migrasi. App menolak start kalau berbeda.
 - Modul lain bisa mencari lewat kontrak `SearchKnowledge` di QueryBus (`app/shared/contracts/rag.py`), tanpa import langsung.
+
+## Modul `inference`
+
+Aktifkan dengan `MODULES=inference`. Model ONNX dijalankan lewat *predictor* bertipe. Setiap predictor bersifat generik per jenis task dan membaca hal-hal spesifik model (urutan fitur, label, ukuran input, window, horizon) dari `metadata` di manifest. Melatih ulang model tidak memerlukan perubahan kode.
+
+| Endpoint | Fungsi |
+|---|---|
+| `POST /v1/inference/tabular-classifier` | Klasifikasi dari fitur bernama (`rows`) |
+| `POST /v1/inference/forecast` | Forecast multi-langkah dari `history` |
+| `POST /v1/inference/image-classifier` | Upload gambar (multipart `file`) dengan opsi `?topK=` |
+| `POST /v1/inference/object-detector` | Upload gambar, menghasilkan box, label, dan jumlah per label (format YOLO); opsi `?confidence=&iou=` |
+| `GET /v1/inference/models`, `POST /v1/inference/models/reload` | Status model; memuat ulang dari manifest |
+| `GET /v1/inference/predictors` | Daftar predictor beserta skema input dan output |
+
+- Sumber model (`INFERENCE_MODEL_SOURCE`): `s3` (AWS S3, MinIO, R2, atau SeaweedFS di compose dengan `--profile s3`), `local` (folder), dan `mock` (tanpa file, default).
+- Setiap file diverifikasi SHA-256 sebelum dimuat. Reload hanya mengganti model yang berubah; kalau versi baru gagal dimuat, versi lama tetap dipakai.
+- Daftar predictor ada di `src/app/modules/inference/application/predictors/__init__.py`. Hapus contoh yang tidak dipakai, karena readiness menunggu semua predictor punya model.
+- Model dibuat dengan skrip di `training/` (lihat `training/README.md`).
+
+## Modul `agents`
+
+Aktifkan dengan `MODULES=agents`. Agent didefinisikan di kode (`application/definitions.py`). Setiap agent punya instructions (`prompts/<nama>.md`), daftar tool, batas (jumlah request, tool call, dan token), dan alias model.
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /v1/agents` | Daftar agent beserta tool-nya |
+| `POST /v1/agents/{name}/run` | Satu giliran, atau melanjutkan run setelah approval |
+| `POST /v1/agents/{name}/stream` | Sama, sebagai SSE: `start`, `delta`, `tool_call`, `tool_result`, lalu `done` \| `error` |
+
+Alur percakapan (layanan tetap stateless):
+1. `{"message": "...", "context": {"namespace": "acme"}}` mengembalikan `status` `completed` atau `awaiting_approval`, beserta `state`.
+2. Simpan `state` apa adanya. Untuk giliran berikutnya kirim `{"state": "...", "message": "..."}`.
+3. Kalau ada `pendingApprovals`, kirim `{"state": "...", "approvals": [{"toolCallId": "...", "approved": true}]}`.
+
+- `state` berisi riwayat lengkap (pesan, tool call, dan hasil tool), dikompresi dan ditandatangani HMAC (`AGENTS_STATE_SECRET`, wajib di produksi). State yang diubah atau berasal dari agent lain akan ditolak.
+- Tool bawaan:
+  - `current_time`
+  - `search_knowledge`: memakai modul rag lewat kontrak `SearchKnowledge`
+  - `predictors`: satu tool per predictor JSON dari modul inference, lewat kontrak `RunPredictor`
+  - `notify`: butuh approval, dan mempublikasikan event `NotificationRequested`
+- Tool milik modul yang dimatikan tidak ditawarkan ke model.
+- MCP: server remote (Streamable HTTP) didaftarkan di `AGENTS_MCP_SERVERS`, lalu agent memakainya lewat `tools=("mcp:<nama>",)`. Nama tool diberi prefix `<nama>_`, bisa disaring dengan `allowedTools`, dan butuh approval kecuali `requireApproval: false`.
+- Argumen tool yang salah dikembalikan ke model sebagai pesan retry, sehingga model bisa memperbaikinya. Loop yang tidak berhenti dihentikan oleh batas dengan kode error `AGENT_LIMIT_EXCEEDED`.

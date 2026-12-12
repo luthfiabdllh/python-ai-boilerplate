@@ -56,4 +56,25 @@ class ErrorCode(StrEnum):
     RAG_DOCUMENT_TOO_LARGE = "RAG_DOCUMENT_TOO_LARGE"
     #: The embedding model returned vectors of another size than RAG_EMBEDDING_DIMENSIONS.
     RAG_EMBEDDING_MISMATCH = "RAG_EMBEDDING_MISMATCH"
+    # ── inference ────────────────────────────────────────────────────────────
+    #: The predictor's model is not loaded (missing, failed checksum or load).
+    INFERENCE_MODEL_NOT_LOADED = "INFERENCE_MODEL_NOT_LOADED"
+    #: A downloaded model file does not match the manifest SHA-256.
+    INFERENCE_CHECKSUM_MISMATCH = "INFERENCE_CHECKSUM_MISMATCH"
+    #: The model run exceeded INFERENCE_TIMEOUT_SECONDS.
+    INFERENCE_TIMEOUT = "INFERENCE_TIMEOUT"
+    #: Inputs do not fit the model (feature names, sequence length, ...).
+    INFERENCE_INPUT_INVALID = "INFERENCE_INPUT_INVALID"
+    #: The upload is not a readable image, or is too large.
+    INFERENCE_IMAGE_INVALID = "INFERENCE_IMAGE_INVALID"
+    # ── agents ───────────────────────────────────────────────────────────────
+    AGENT_NOT_FOUND = "AGENT_NOT_FOUND"
+    #: `state` is malformed, tampered with, from another agent, or too large.
+    AGENT_STATE_INVALID = "AGENT_STATE_INVALID"
+    #: A `context` key the agent requires (e.g. `namespace`) is missing.
+    AGENT_CONTEXT_MISSING = "AGENT_CONTEXT_MISSING"
+    #: `approvals` do not match the tool calls waiting for approval.
+    AGENT_APPROVAL_INVALID = "AGENT_APPROVAL_INVALID"
+    #: The run hit the agent's request / tool-call / token limits.
+    AGENT_LIMIT_EXCEEDED = "AGENT_LIMIT_EXCEEDED"
     # generator:error-codes  # noqa: ERA001

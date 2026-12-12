@@ -17,7 +17,7 @@ htmlcov/
 
 # Local config & data
 .env
-.model-cache/
+.models/
 
 # OS / editors
 .DS_Store

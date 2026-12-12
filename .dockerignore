@@ -9,7 +9,8 @@
 .coverage
 htmlcov
 .env
-.model-cache
+.models
+training
 tests
 docs
 *.md

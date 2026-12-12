@@ -6,7 +6,10 @@ import sys
 from app.core.config import Settings
 from app.main import create_app
 create_app(Settings(_env_file=None, app_env="test", modules=[], log_level="ERROR"))
-heavy = ["pydantic_ai", "sqlalchemy", "asyncpg", "pgvector", "app.modules.chat", "app.modules.rag"]
+heavy = [
+    "pydantic_ai", "sqlalchemy", "asyncpg", "pgvector", "onnxruntime", "boto3", "fastmcp", "PIL",
+    "app.modules.chat", "app.modules.rag", "app.modules.inference", "app.modules.agents",
+]
 print(*[name for name in heavy if name in sys.modules])
 """
 

@@ -20,8 +20,22 @@ def _rag() -> AppModule:
     return RagModule()
 
 
+def _inference() -> AppModule:
+    from app.modules.inference.module import InferenceModule
+
+    return InferenceModule()
+
+
+def _agents() -> AppModule:
+    from app.modules.agents.module import AgentsModule
+
+    return AgentsModule()
+
+
 AVAILABLE_MODULES: dict[str, ModuleFactory] = {
     "chat": _chat,
     "rag": _rag,
+    "inference": _inference,
+    "agents": _agents,
     # generator:modules  # noqa: ERA001
 }

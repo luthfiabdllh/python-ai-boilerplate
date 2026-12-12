@@ -16,7 +16,7 @@ x-app: &app
   environment:
     APP_ENV: ${APP_ENV:-development}
     LOG_FORMAT: ${LOG_FORMAT:-console}
-    MODULES: ${MODULES:-chat,rag}
+    MODULES: ${MODULES:-chat,rag,inference,agents}
     DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app
 
 services:
@@ -54,6 +54,23 @@ services:
       timeout: 3s
       retries: 20
 
+  # S3-compatible object storage for model files (INFERENCE_MODEL_SOURCE=s3),
+  # S3 API on http://localhost:8333. Dev only: no credentials are enforced.
+  # `training/*.py --upload` creates the bucket when it does not exist.
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-ip.bind=0.0.0.0"]
+    ports:
+      - "8333:8333"
+    volumes:
+      - seaweedfs-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/healthz >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    profiles: [s3]
+
   # Integration tests (`make test-int`): throwaway data in memory.
   postgres-test:
     image: pgvector/pgvector:pg18
@@ -74,3 +91,4 @@ services:
 
 volumes:
   postgres-data:
+  seaweedfs-data:
