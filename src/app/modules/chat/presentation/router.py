@@ -22,6 +22,7 @@ from app.core.context import request_id_var
 from app.core.http.deps import CommandBusDep, QueryBusDep
 from app.core.http.envelope import ApiResponse, ok
 from app.core.logging import get_logger
+from app.core.telemetry import report_exception
 from app.modules.chat.application.commands import GenerateReply, ListModels, RunTask, StreamReply
 from app.modules.chat.application.ports import (
     StreamCompleted,
@@ -88,8 +89,9 @@ async def _sse(events: AsyncIterator[StreamEvent]) -> AsyncIterator[ServerSentEv
                     yield ServerSentEvent(event="done", data=ChatReply.of(reply))
     except DomainError as exc:
         yield _error_event(exc.code, exc.message, exc.details)
-    except Exception:
+    except Exception as exc:
         log.exception("chat_stream_failed")
+        report_exception(exc)
         yield _error_event(ErrorCode.INTERNAL_ERROR, "Internal server error")
 
 

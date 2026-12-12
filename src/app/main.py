@@ -20,8 +20,10 @@ from app.core.http.envelope import ApiErrorResponse
 from app.core.http.errors import register_exception_handlers
 from app.core.http.request_context import RequestContextMiddleware
 from app.core.logging import configure_logging, get_logger
+from app.core.metrics import start_metrics_server
 from app.core.modules import ModuleContext, ModuleFactory, resolve_modules
 from app.core.security import require_api_key
+from app.core.telemetry import instrument_app, setup_telemetry
 from app.modules import AVAILABLE_MODULES
 
 log = get_logger(__name__)
@@ -43,6 +45,7 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()
     configure_logging(settings.log_level, json=settings.json_logs)
+    telemetry = setup_telemetry(settings)
 
     container = Container(settings=settings)
     modules = resolve_modules(
@@ -59,6 +62,7 @@ def create_app(
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         async with AsyncExitStack() as stack:
             stack.push_async_callback(container.aclose)  # runs last, also on failed startup
+            start_metrics_server(settings.metrics_port)
             for module_lifespan in ctx.lifespans:
                 await stack.enter_async_context(module_lifespan())
             if not settings.api_keys:
@@ -83,6 +87,7 @@ def create_app(
         openapi_url="/openapi.json" if docs else None,
     )
     app.state.container = container
+    instrument_app(app, telemetry)
     # Added last = outermost: the request id exists before the body limit answers.
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(RequestContextMiddleware)

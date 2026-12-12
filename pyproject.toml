@@ -4,23 +4,47 @@ version = "0.1.0"
 description = "AI service template: modular monolith (hexagonal + CQRS) with chat, RAG, ONNX inference and agents."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
+# Core only. Each module's dependencies are an extra, so an image carries just
+# what its MODULES need: `uv sync --extra rag`, Docker `--build-arg EXTRAS=chat,rag`.
 dependencies = [
-    "alembic>=1.20.1",
-    "asyncpg>=0.32.0",
-    "boto3>=1.44.23",
     "fastapi>=0.168.0",
-    "numpy>=2.5.5",
-    "onnxruntime>=1.32.0",
-    "pgvector>=0.5.1",
-    "pillow>=13.0.0",
     "pydantic>=2.14.4",
-    "pydantic-ai-slim[google,mcp,openai]>=2.81.0",
     "pydantic-settings>=2.16.4",
-    "python-multipart>=0.0.34",
-    "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.56.0",
 ]
+
+[project.optional-dependencies]
+chat = ["pydantic-ai-slim[google,openai]>=2.81.0"]
+rag = [
+    "pydantic-ai-slim[google,openai]>=2.81.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "asyncpg>=0.32.0",
+    "alembic>=1.20.1",
+    "pgvector>=0.5.1",
+]
+inference = [
+    "onnxruntime>=1.32.0",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "boto3>=1.44.23",
+    "python-multipart>=0.0.34",
+]
+agents = ["pydantic-ai-slim[google,mcp,openai]>=2.81.0"]
+# Tracing (OpenTelemetry / Logfire), Prometheus metrics, Sentry. Each part
+# turns itself on only when configured.
+observability = [
+    "opentelemetry-sdk>=1.45.3",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.3",
+    "opentelemetry-instrumentation-fastapi>=0.66b3",
+    "opentelemetry-instrumentation-httpx>=0.66b3",
+    "opentelemetry-instrumentation-sqlalchemy>=0.66b3",
+    "prometheus-client>=0.26.0",
+    "sentry-sdk>=3.1.0",
+    "logfire>=6.2.0",
+]
+all = ["python-ai-boilerplate[chat,rag,inference,agents,observability]"]
+
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
@@ -38,7 +62,7 @@ module-name = "app"
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts", "evals"]
 
 [tool.ruff.lint]
 select = [
@@ -50,6 +74,8 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ARG"]
+"scripts/**" = ["T201"]
+"scripts/new_module.py" = ["E501"] # templates: placeholders are longer than the names
 # Predictors and runtimes implement interfaces: not every implementation needs every argument.
 "src/app/modules/inference/application/predictors/*" = ["ARG002"]
 "src/app/modules/inference/infrastructure/*" = ["ARG002"]
@@ -63,7 +89,7 @@ python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
-files = ["src", "tests"]
+files = ["src", "tests", "evals"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
@@ -124,6 +150,8 @@ dev = [
     "moto>=5.2.7",
     "mypy>=2.4.1",
     "onnx>=1.23.2",
+    "pre-commit>=4.7.0",
+    "pydantic-evals>=2.81.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",

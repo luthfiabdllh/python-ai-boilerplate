@@ -52,6 +52,21 @@ class Settings(_BaseSettings):
     #: a module allows (e.g. INFERENCE_MAX_IMAGE_BYTES).
     max_request_bytes: int = Field(default=10 * 1024 * 1024 + 64 * 1024, ge=1024)
 
+    # ── Observability (extra `observability`; each part is off until configured) ─
+    #: OTLP/HTTP collector, e.g. http://otel-collector:4318. Empty = no OTel export.
+    otel_exporter_otlp_endpoint: str | None = None
+    #: Service name in traces. Empty = APP_NAME.
+    otel_service_name: str | None = None
+    #: Put prompts, answers and tool arguments in LLM spans (may contain personal data).
+    otel_include_llm_content: bool = False
+    #: Sends traces to Pydantic Logfire (plus OTLP when its endpoint is set too).
+    logfire_token: SecretStr | None = None
+    sentry_dsn: SecretStr | None = None
+    #: 0 = errors only; 0.1 = also 10 % of requests as performance traces.
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0, le=1)
+    #: Prometheus `/metrics` on its own port (keep it internal). 0 = disabled.
+    metrics_port: int = Field(default=9464, ge=0, le=65535)
+
     # ── Modules ──────────────────────────────────────────────────────────────
     #: Enabled modules, comma-separated (see `app.modules.AVAILABLE_MODULES`).
     modules: Annotated[list[str], NoDecode] = Field(default_factory=list)

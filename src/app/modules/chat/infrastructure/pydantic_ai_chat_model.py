@@ -17,6 +17,7 @@ from pydantic_ai.usage import RunUsage
 from app.core.llm.catalog import LlmCatalog
 from app.core.llm.errors import translate_llm_errors
 from app.core.llm.settings import DEFAULT_ALIAS
+from app.core.metrics import record_llm_usage
 from app.modules.chat.application.ports import (
     GenerationOptions,
     ModelInfo,
@@ -60,7 +61,7 @@ class PydanticAiChatModel:
                 model_settings=_settings(options),
                 timeout=self._catalog.settings.timeout_seconds,
             )
-        return Reply(ChatMessage("assistant", result.output), model, _usage(result.usage))
+        return Reply(ChatMessage("assistant", result.output), model, _usage(result.usage, model))
 
     async def stream(
         self,
@@ -87,7 +88,9 @@ class PydanticAiChatModel:
                             yield TextDelta(text)
                         case AgentRunResultEvent(result=result):
                             message = ChatMessage("assistant", result.output)
-                            yield StreamCompleted(Reply(message, model, _usage(result.usage)))
+                            yield StreamCompleted(
+                                Reply(message, model, _usage(result.usage, model))
+                            )
                         case _:
                             pass
 
@@ -107,7 +110,7 @@ class PydanticAiChatModel:
                 model_settings=_settings(options),
                 timeout=self._catalog.settings.timeout_seconds,
             )
-        return StructuredReply(result.output, model, _usage(result.usage))
+        return StructuredReply(result.output, model, _usage(result.usage, model))
 
     def _agent[T](
         self, alias: str, instructions: Sequence[str], output_type: type[T]
@@ -137,7 +140,8 @@ def _settings(options: GenerationOptions) -> ModelSettings:
     return settings
 
 
-def _usage(usage: RunUsage) -> Usage:
+def _usage(usage: RunUsage, model: str) -> Usage:
+    record_llm_usage("chat", model, usage.input_tokens or 0, usage.output_tokens or 0)
     return Usage(
         input_tokens=usage.input_tokens or 0,
         output_tokens=usage.output_tokens or 0,

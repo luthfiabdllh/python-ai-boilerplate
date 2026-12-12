@@ -7,6 +7,7 @@ the bound context (`request_id`, …) from `structlog.contextvars`.
 
 import logging
 import sys
+from importlib.util import find_spec
 
 import structlog
 from structlog.typing import EventDict, Processor, WrappedLogger
@@ -18,6 +19,16 @@ def _drop_color_message(_logger: WrappedLogger, _name: str, event: EventDict) ->
     return event
 
 
+def _add_trace_ids(_logger: WrappedLogger, _name: str, event: EventDict) -> EventDict:
+    from opentelemetry import trace
+
+    context = trace.get_current_span().get_span_context()
+    if context.is_valid:
+        event["trace_id"] = format(context.trace_id, "032x")
+        event["span_id"] = format(context.span_id, "016x")
+    return event
+
+
 _SHARED: list[Processor] = [
     structlog.contextvars.merge_contextvars,
     structlog.stdlib.add_log_level,
@@ -25,6 +36,8 @@ _SHARED: list[Processor] = [
     structlog.processors.TimeStamper(fmt="iso", utc=True),
     structlog.stdlib.ExtraAdder(),
     _drop_color_message,
+    # Correlates logs with traces when OpenTelemetry is installed (extra `observability`).
+    *([_add_trace_ids] if find_spec("opentelemetry") else []),
 ]
 
 

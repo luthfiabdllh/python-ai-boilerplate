@@ -59,10 +59,27 @@ class UnknownModuleError(ValueError):
         )
 
 
+class MissingExtraError(RuntimeError):
+    def __init__(self, module: str, missing: str | None) -> None:
+        super().__init__(
+            f"Module '{module}' is enabled but its dependencies are not installed "
+            f"(missing: {missing}). Install the '{module}' extra: `uv sync --extra {module}`, "
+            f"or build the image with `--build-arg EXTRAS=...,{module}`."
+        )
+
+
 def resolve_modules(
     enabled: Sequence[str], available: Mapping[str, ModuleFactory]
 ) -> list[AppModule]:
     unknown = [name for name in enabled if name not in available]
     if unknown:
         raise UnknownModuleError(unknown, sorted(available))
-    return [available[name]() for name in enabled]
+    modules = []
+    for name in enabled:
+        try:
+            modules.append(available[name]())
+        except ModuleNotFoundError as exc:
+            if exc.name and exc.name.split(".")[0] == "app":
+                raise
+            raise MissingExtraError(name, exc.name) from exc
+    return modules

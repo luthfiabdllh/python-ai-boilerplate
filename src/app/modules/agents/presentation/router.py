@@ -17,6 +17,7 @@ from app.core.context import request_id_var
 from app.core.http.deps import CommandBusDep, QueryBusDep
 from app.core.http.envelope import ApiModel, ApiResponse, ok
 from app.core.logging import get_logger
+from app.core.telemetry import report_exception
 from app.modules.agents.application.commands import (
     AgentResult,
     ListAgents,
@@ -218,8 +219,9 @@ async def stream(
                     yield ServerSentEvent(event="done", data=AgentRunOut.of(event))
     except DomainError as exc:
         yield _error_event(exc.code, exc.message, exc.details)
-    except Exception:
+    except Exception as exc:
         log.exception("agent_stream_failed")
+        report_exception(exc)
         yield _error_event(ErrorCode.INTERNAL_ERROR, "Internal server error")
 
 

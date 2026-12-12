@@ -1,6 +1,6 @@
 import pytest
 
-from app.core.modules import UnknownModuleError
+from app.core.modules import MissingExtraError, UnknownModuleError
 from app.main import create_app
 from tests.conftest import make_settings, running_app
 from tests.fakes import NotesModule
@@ -54,3 +54,11 @@ def test_unknown_module_fails_fast() -> None:
 def test_modules_env_is_a_csv_list() -> None:
     settings = make_settings(modules="Notes, rag,,notes")
     assert settings.modules == ["notes", "rag"]
+
+
+def test_missing_extra_names_the_extra_to_install() -> None:
+    def needs_sqlalchemy() -> NotesModule:
+        raise ModuleNotFoundError("No module named 'sqlalchemy'", name="sqlalchemy")
+
+    with pytest.raises(MissingExtraError, match=r"uv sync --extra notes"):
+        create_app(make_settings(modules=["notes"]), available_modules={"notes": needs_sqlalchemy})

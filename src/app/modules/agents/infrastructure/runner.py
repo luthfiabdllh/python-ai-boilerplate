@@ -23,6 +23,7 @@ from pydantic_ai.messages import ModelMessage, TextPart, TextPartDelta
 
 from app.core.llm.catalog import LlmCatalog
 from app.core.llm.errors import translate_llm_errors
+from app.core.metrics import record_llm_usage
 from app.modules.agents.application.ports import (
     RunEvent,
     RunFinished,
@@ -177,6 +178,7 @@ def _decisions(request: RunRequest) -> DeferredToolResults | None:
 
 def _outcome(result: AgentRunResult[Output], model: str) -> RunOutcome:
     usage = result.usage
+    record_llm_usage("agents", model, usage.input_tokens or 0, usage.output_tokens or 0)
     output = result.output
     pending = (
         [

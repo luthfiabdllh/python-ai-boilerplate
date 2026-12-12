@@ -32,6 +32,9 @@ def _agents() -> AppModule:
     return AgentsModule()
 
 
+# generator:factories  # noqa: ERA001
+
+
 AVAILABLE_MODULES: dict[str, ModuleFactory] = {
     "chat": _chat,
     "rag": _rag,

@@ -19,7 +19,12 @@ def anyio_backend() -> str:
 
 def make_settings(**overrides: Any) -> Settings:
     """Settings for tests: never reads `.env`, only what the test passes."""
-    values: dict[str, Any] = {"app_env": "test", "log_level": "WARNING", **overrides}
+    values: dict[str, Any] = {
+        "app_env": "test",
+        "log_level": "WARNING",
+        "metrics_port": 0,
+        **overrides,
+    }
     return Settings(_env_file=None, **values)
 
 

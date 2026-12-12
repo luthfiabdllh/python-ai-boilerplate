@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.core.http.deps import CommandBusDep, QueryBusDep
 from app.core.http.envelope import ApiModel, ApiResponse, ok
+from app.core.metrics import record_inference
 from app.modules.inference.application.commands import ListModels, Predict, Prediction, ReloadModels
 from app.modules.inference.application.predictors.base import ImageInput, Predictor
 from app.modules.inference.application.registry import ModelStatus
@@ -73,6 +74,7 @@ class PredictionResult[T](ApiModel):
 
 
 def _result(prediction: Prediction, output_type: type[BaseModel]) -> Any:
+    record_inference(prediction.predictor, prediction.duration_ms / 1000)
     return PredictionResult[output_type](  # type: ignore[valid-type]
         predictor=prediction.predictor,
         model=prediction.model,

@@ -10,6 +10,7 @@ from app.core.context import request_id_var
 from app.core.http.deps import CommandBusDep, QueryBusDep
 from app.core.http.envelope import ApiResponse, PaginationMeta, ok
 from app.core.logging import get_logger
+from app.core.telemetry import report_exception
 from app.modules.rag.application.commands import (
     AnswerCompleted,
     AnswerDelta,
@@ -160,8 +161,9 @@ async def answer_stream(
                     yield ServerSentEvent(event="done", data=AnswerOut.of(result))
     except DomainError as exc:
         yield _error_event(exc.code, exc.message, exc.details)
-    except Exception:
+    except Exception as exc:
         log.exception("rag_stream_failed")
+        report_exception(exc)
         yield _error_event(ErrorCode.INTERNAL_ERROR, "Internal server error")
 
 

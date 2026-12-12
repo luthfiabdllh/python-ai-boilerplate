@@ -10,26 +10,32 @@
 
 ARG PYTHON_VERSION=3.13
 ARG UV_VERSION=0.13.14
+# Module extras to install (pyproject [project.optional-dependencies]):
+# `all`, or e.g. `chat,rag,observability` for a smaller image.
+ARG EXTRAS=all
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 
 # ─── Build: resolve the locked dependencies into /app/.venv ─────────────────
 FROM python:${PYTHON_VERSION}-slim AS build
+ARG EXTRAS
 COPY --from=uv /uv /usr/local/bin/uv
+# The image's own CPython (pyproject prefers uv-managed Pythons for local dev).
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=0 \
+    UV_PYTHON_PREFERENCE=only-system \
     UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /app
 # Dependencies first (cached until uv.lock changes), then the project itself.
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --no-install-project $(echo "$EXTRAS" | tr ',' '\n' | sed 's/^/--extra /')
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-editable
+    uv sync --locked --no-dev --no-editable $(echo "$EXTRAS" | tr ',' '\n' | sed 's/^/--extra /')
 
 # ─── Runtime ────────────────────────────────────────────────────────────────
 FROM python:${PYTHON_VERSION}-slim AS runtime
@@ -48,7 +54,8 @@ COPY --from=build --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app migrations ./migrations
 USER app
-EXPOSE 8000
+# API, and Prometheus metrics (keep 9464 on the internal network).
+EXPOSE 8000 9464
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
   CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT', '8000')}/health/live\", timeout=2)"]
 CMD ["python", "-m", "app"]

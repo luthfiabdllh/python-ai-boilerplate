@@ -16,6 +16,7 @@ from pydantic_ai.usage import RunUsage
 
 from app.core.llm.catalog import LlmCatalog
 from app.core.llm.errors import translate_llm_errors
+from app.core.metrics import record_llm_usage
 from app.modules.rag.application.ports import AnswerPrompt, GeneratedText, Usage
 from app.shared.contracts.rag import KnowledgeHit
 from app.shared.domain.errors import DomainError
@@ -70,7 +71,7 @@ class PydanticAiAnswerModel:
                 model_settings=ModelSettings(max_tokens=prompt.max_output_tokens),
                 timeout=self._catalog.settings.timeout_seconds,
             )
-        return GeneratedText(result.output, _usage(result.usage))
+        return GeneratedText(result.output, _usage(result.usage, model))
 
     async def stream(
         self, prompt: AnswerPrompt, *, model: str
@@ -90,7 +91,7 @@ class PydanticAiAnswerModel:
                         case PartDeltaEvent(delta=TextPartDelta(content_delta=text)) if text:
                             yield text
                         case AgentRunResultEvent(result=result):
-                            yield GeneratedText(result.output, _usage(result.usage))
+                            yield GeneratedText(result.output, _usage(result.usage, model))
                         case _:
                             pass
 
@@ -119,5 +120,6 @@ def _history(prompt: AnswerPrompt) -> list[ModelMessage]:
     ]
 
 
-def _usage(usage: RunUsage) -> Usage:
+def _usage(usage: RunUsage, model: str) -> Usage:
+    record_llm_usage("rag", model, usage.input_tokens or 0, usage.output_tokens or 0)
     return Usage(usage.input_tokens or 0, usage.output_tokens or 0, usage.requests)

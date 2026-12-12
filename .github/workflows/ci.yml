@@ -24,7 +24,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --locked --all-extras
       - run: uv run ruff check --output-format=github .
       - run: uv run ruff format --check .
       - run: uv run mypy
@@ -62,7 +62,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --locked --all-extras
       - name: Migrations apply and match the ORM
         run: |
           uv run alembic upgrade head
@@ -71,6 +71,8 @@ jobs:
         run: uv run pytest --cov --cov-report=term
       - name: Integration tests
         run: uv run pytest -m integration --cov --cov-append --cov-report=term --cov-report=xml
+      - name: Evals still run (mock models; quality is checked by the Evals workflow)
+        run: uv run python -m evals --smoke
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -78,6 +80,24 @@ jobs:
           name: coverage
           path: coverage.xml
           retention-days: 7
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # `make new-module` still produces a module that passes every check
+  # ──────────────────────────────────────────────────────────────────────────
+  generator:
+    name: Module generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: make new-module name=generated_check
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run lint-imports
+      - run: uv run pytest tests/modules/generated_check tests/unit/core/test_env_example.py
 
   # ──────────────────────────────────────────────────────────────────────────
   # The production image builds, starts healthy and runs as non-root
