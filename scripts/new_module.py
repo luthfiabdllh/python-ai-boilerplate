@@ -7,6 +7,7 @@ registers it at the `# generator:` markers (module table, error codes,
 """
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,7 +35,7 @@ class __Pascal__Settings(ModuleSettings):
     #: Example setting: replace with the module's own configuration.
     greeting: str = Field(default="__name__ is ready")
 ''',
-    "src/app/modules/__name__/domain/__init__.py": '''"""__Title__ domain: entities, value objects, domain errors, repository ports.
+    "src/app/modules/__name__/domain/__init__.py": '''"""Domain: entities, value objects, domain errors, repository ports.
 
 Plain Python only: no FastAPI, Pydantic, SQLAlchemy or `app.core` here.
 """
@@ -65,10 +66,10 @@ class Get__Pascal__InfoHandler:
     async def handle(self, _query: Get__Pascal__Info) -> __Pascal__Info:
         return __Pascal__Info(module="__name__", message=self._greeting)
 """,
-    "src/app/modules/__name__/infrastructure/__init__.py": '''"""__Title__ adapters: repositories (SQLAlchemy, schema `__name__`), API clients, …"""
+    "src/app/modules/__name__/infrastructure/__init__.py": '''"""Adapters: repositories (SQLAlchemy, the module's own schema), API clients, …"""
 ''',
     "src/app/modules/__name__/presentation/__init__.py": "",
-    "src/app/modules/__name__/presentation/router.py": '''"""__Title__ routes. They only translate HTTP <-> commands/queries on the buses."""
+    "src/app/modules/__name__/presentation/router.py": '''"""Routes: they only translate HTTP <-> commands/queries on the buses."""
 
 from fastapi import APIRouter
 
@@ -89,7 +90,7 @@ async def info(queries: QueryBusDep) -> ApiResponse[__Pascal__InfoOut]:
     result = await queries.execute(Get__Pascal__Info())
     return ok(__Pascal__InfoOut(module=result.module, message=result.message))
 ''',
-    "src/app/modules/__name__/module.py": '''"""__Title__ module: composition root (adapters, handlers, routes, health)."""
+    "src/app/modules/__name__/module.py": '''"""Composition root of the module: adapters, handlers, routes, health."""
 
 from app.core.health import HealthStatus
 from app.core.modules import ModuleContext
@@ -149,11 +150,11 @@ FACTORY = """def ___name__() -> AppModule:
 
 # generator:factories"""
 
-ERROR_CODES = """    # ── __name__ ──────────────────────────────────────────────────────────────
+ERROR_CODES = """    # ── __name__ __RULE__
     __NAME___NOT_FOUND = "__NAME___NOT_FOUND"
     # generator:error-codes"""
 
-ENV = """# ── Module: __name__ ──────────────────────────────────────────────────────────
+ENV = """# ── Module: __name__ __RULE__
 __NAME___GREETING=
 
 # generator:env"""
@@ -161,8 +162,10 @@ __NAME___GREETING=
 
 def render(text: str, name: str) -> str:
     pascal = "".join(part.capitalize() for part in name.split("_"))
+    rule = "─" * max(3, 70 - len(name))  # section comments stay within the line limit
     return (
-        text.replace("__Pascal__", pascal)
+        text.replace("__RULE__", rule)
+        .replace("__Pascal__", pascal)
         .replace("__Title__", name.replace("_", " ").capitalize())
         .replace("__NAME__", name.upper())
         .replace("__kebab__", name.replace("_", "-"))
@@ -184,10 +187,12 @@ def main(name: str) -> None:
     if (MODULES / name).exists():
         sys.exit(f"module '{name}' already exists")
 
+    created: list[Path] = []
     for relative, content in FILES.items():
         path = ROOT / render(relative, name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(content, name))
+        created.append(path)
         print(f"created  {path.relative_to(ROOT)}")
 
     registry = MODULES / "__init__.py"
@@ -203,6 +208,13 @@ def main(name: str) -> None:
     insert(ROOT / ".env.example", "# generator:env", render(ENV, name))
     for path in (registry, errors, ROOT / ".env.example"):
         print(f"updated  {path.relative_to(ROOT)}")
+
+    # Line lengths depend on the module name: let ruff sort imports and wrap lines.
+    python_files = [str(p) for p in [*created, registry, errors] if p.suffix == ".py"]
+    for args in (["format"], ["check", "--fix", "--quiet"], ["format"]):
+        # check=False: anything left is reported by `make check`; never stop half-way.
+        command = [sys.executable, "-m", "ruff", *args, *python_files]
+        subprocess.run(command, check=False, cwd=ROOT)  # noqa: S603
 
     print(
         f"\nNext: MODULES=...,{name} in .env, then `make check`.\n"
