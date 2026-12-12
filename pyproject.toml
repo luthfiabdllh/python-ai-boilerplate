@@ -1,0 +1,105 @@
+[project]
+name = "python-ai-boilerplate"
+version = "0.1.0"
+description = "AI service template: modular monolith (hexagonal + CQRS) with chat, RAG, ONNX inference and agents."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.168.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+
+# ── Ruff ─────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "B", "UP", "N", "S", "ASYNC", "RUF", "SIM", "PTH",
+  "C4", "PIE", "RET", "TID", "PT", "ARG", "ERA",
+]
+# No "TC" (type-checking imports): FastAPI and Pydantic read annotations at runtime.
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ARG"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+# ── Mypy ─────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src", "tests"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ── Pytest ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["integration: needs real infrastructure (PostgreSQL, MinIO)"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+# ── Architecture rules (import-linter) — mirrors nest .dependency-cruiser ────
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "shared kernel depends on nothing in the app"
+type = "forbidden"
+source_modules = ["app.shared"]
+forbidden_modules = ["app.core", "app.modules", "app.main"]
+
+[[tool.importlinter.contracts]]
+name = "core does not depend on modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules"]
+
+[[tool.importlinter.contracts]]
+name = "shared domain is framework-free"
+type = "forbidden"
+source_modules = ["app.shared.domain"]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "pydantic_ai", "httpx"]
+
+[dependency-groups]
+dev = [
+    "anyio>=4.16.0",
+    "asgi-lifespan>=2.1.0",
+    "httpx>=0.29.0",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]

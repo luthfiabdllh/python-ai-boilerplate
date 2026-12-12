@@ -1,0 +1,21 @@
+# Local development stack: `docker compose up --build`
+# The API runs the production image with development settings. For hot reload
+# run it on the host instead (`make dev`) and keep only the backing services here.
+name: python-ai-boilerplate
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: local
+    image: python-ai-boilerplate:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_FORMAT: ${LOG_FORMAT:-console}
+    ports:
+      - "${PORT:-8000}:8000"
+    restart: unless-stopped

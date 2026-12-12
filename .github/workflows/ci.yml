@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ──────────────────────────────────────────────────────────────────────────
+  # Static checks: lint, format, types, architecture rules, API contract
+  # ──────────────────────────────────────────────────────────────────────────
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run lint-imports
+      - name: OpenAPI contract is up to date
+        run: |
+          uv run python -m app.openapi openapi.json
+          git diff --exit-code -- openapi.json || {
+            echo "::error file=openapi.json::The API contract changed: run \`make openapi\` and commit openapi.json."
+            exit 1
+          }
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # Unit + API tests
+  # ──────────────────────────────────────────────────────────────────────────
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest --cov --cov-report=term --cov-report=xml
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 7
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # The production image builds, starts healthy and runs as non-root
+  # ──────────────────────────────────────────────────────────────────────────
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build runtime image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ai-service:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start and wait for HEALTHCHECK
+        run: |
+          docker run -d --name ai -p 8000:8000 -e API_KEYS=ci-key ai-service:ci
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' ai)
+            [ "$status" = healthy ] && break
+            [ "$status" = unhealthy ] && { docker logs ai; exit 1; }
+            sleep 2
+          done
+          [ "$status" = healthy ] || { docker logs ai; exit 1; }
+          curl -fsS http://localhost:8000/health/ready
+      - name: Runs as non-root
+        run: test "$(docker exec ai id -u)" != 0
+      - name: Refuses to start in production without API_KEYS
+        run: |
+          if docker run --rm ai-service:ci timeout 10 python -m app; then
+            echo "::error::the image started without API_KEYS"; exit 1
+          fi
